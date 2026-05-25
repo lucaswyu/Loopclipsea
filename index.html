@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loopclipse</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  background:#000;
+  color:white;
+  min-height:100vh;
+  padding:25px;
+}
+
+.container{
+  max-width:520px;
+  margin:auto;
+}
+
+.logo{
+  text-align:center;
+  margin-top:20px;
+}
+
+.logo h1{
+  font-size:72px;
+  font-weight:900;
+  letter-spacing:-4px;
+}
+
+.logo span{
+  color:#5b63ff;
+}
+
+.admin{
+  display:inline-block;
+  margin-top:10px;
+  background:#17174a;
+  color:#5b63ff;
+  padding:14px 30px;
+  border-radius:999px;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.subtitle{
+  margin-top:40px;
+  text-align:center;
+  color:#999;
+  font-size:30px;
+  line-height:1.4;
+}
+
+.add-btn{
+  margin-top:60px;
+  width:100%;
+  height:95px;
+  border:none;
+  border-radius:30px;
+  background:#5b63ff;
+  color:white;
+  font-size:28px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.search-box{
+  margin-top:45px;
+  background:#171717;
+  border-radius:28px;
+  padding:25px 30px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+
+.search-box input{
+  width:100%;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:white;
+  font-size:25px;
+}
+
+.search-box input::placeholder{
+  color:#888;
+}
+
+.category{
+  margin-top:28px;
+  background:#171717;
+  border-radius:28px;
+  padding:28px 30px;
+}
+
+.category select{
+  width:100%;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:white;
+  font-size:24px;
+}
+
+.topics{
+  margin-top:50px;
+  display:flex;
+  flex-direction:column;
+  gap:30px;
+}
+
+.card{
+  background:#101010;
+  border:2px solid #1f1f1f;
+  border-radius:35px;
+  padding:35px;
+}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.tag{
+  background:#17174a;
+  color:#5b63ff;
+  padding:14px 28px;
+  border-radius:999px;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.icons{
+  display:flex;
+  gap:20px;
+}
+
+.icon-btn{
+  background:none;
+  border:none;
+  color:#bbb;
+  font-size:28px;
+  cursor:pointer;
+}
+
+.title{
+  margin-top:35px;
+  font-size:52px;
+  font-weight:bold;
+}
+
+.desc{
+  margin-top:18px;
+  font-size:28px;
+  color:#999;
+  line-height:1.4;
+}
+
+.footer{
+  text-align:center;
+  margin-top:60px;
+  color:#999;
+  font-size:28px;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  z-index:999;
+}
+
+.modal-content{
+  background:#111;
+  width:100%;
+  max-width:450px;
+  border-radius:30px;
+  padding:30px;
+}
+
+.modal-content h2{
+  margin-bottom:25px;
+  font-size:32px;
+}
+
+.modal-content input,
+.modal-content textarea,
+.modal-content select{
+  width:100%;
+  margin-bottom:20px;
+  background:#1b1b1b;
+  border:none;
+  border-radius:18px;
+  padding:18px;
+  color:white;
+  font-size:18px;
+  outline:none;
+}
+
+.modal-content textarea{
+  resize:none;
+  height:120px;
+}
+
+.modal-buttons{
+  display:flex;
+  gap:12px;
+}
+
+.save-btn,
+.cancel-btn{
+  flex:1;
+  height:55px;
+  border:none;
+  border-radius:18px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.save-btn{
+  background:#5b63ff;
+  color:white;
+}
+
+.cancel-btn{
+  background:#232323;
+  color:white;
+}
+
+@media(max-width:600px){
+
+  .logo h1{
+    font-size:58px;
+  }
+
+  .subtitle{
+    font-size:24px;
+  }
+
+  .title{
+    font-size:42px;
+  }
+
+  .desc{
+    font-size:22px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">
+    <h1>loop<span>clipse</span></h1>
+    <div class="admin">MODO ADMIN</div>
+  </div>
+
+  <div class="subtitle">
+    Sistema com busca, biomas e tópicos
+  </div>
+
+  <button class="add-btn" onclick="openModal()">
+    + Adicionar Tópico
+  </button>
+
+  <div class="search-box">
+    🔍
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Pesquisar..."
+      onkeyup="renderTopics()"
+    >
+  </div>
+
+  <div class="category">
+    <select id="categoryFilter" onchange="renderTopics()">
+      <option value="all">Todas Categorias</option>
+    </select>
+  </div>
+
+  <div class="topics" id="topics"></div>
+
+  <div class="footer" id="footer"></div>
+
+</div>
+
+<div class="modal" id="modal">
+
+  <div class="modal-content">
+
+    <h2 id="modalTitle">Adicionar tópico</h2>
+
+    <input
+      type="text"
+      id="titleInput"
+      placeholder="Nome do tópico"
+    >
+
+    <textarea
+      id="descInput"
+      placeholder="Descrição"
+    ></textarea>
+
+    <select id="categoryInput"></select>
+
+    <div class="modal-buttons">
+
+      <button
+        class="save-btn"
+        onclick="saveTopic()"
+      >
+        Salvar
+      </button>
+
+      <button
+        class="cancel-btn"
+        onclick="closeModal()"
+      >
+        Cancelar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const biomeList = [
+  'Floresta',
+  'Planície',
+  'Deserto',
+  'Taiga',
+  'Selva',
+  'Pântano',
+  'Savana',
+  'Neve',
+  'Oceano',
+  'Montanha',
+  'Nether',
+  'End'
+];
+
+let topics = JSON.parse(localStorage.getItem('topics')) || [
+  {
+    title:'Bulbassaur',
+    description:'Chance de 15% de spawn em floresta',
+    category:'Floresta'
+  }
+];
+
+let editingIndex = null;
+
+const categoryFilter = document.getElementById('categoryFilter');
+const categoryInput = document.getElementById('categoryInput');
+
+biomeList.forEach(biome => {
+
+  categoryFilter.innerHTML += `
+    <option value="${biome}">
+      ${biome}
+    </option>
+  `;
+
+  categoryInput.innerHTML += `
+    <option value="${biome}">
+      ${biome}
+    </option>
+  `;
+
+});
+
+function saveStorage(){
+  localStorage.setItem(
+    'topics',
+    JSON.stringify(topics)
+  );
+}
+
+function renderTopics(){
+
+  const container =
+    document.getElementById('topics');
+
+  const footer =
+    document.getElementById('footer');
+
+  const search =
+    document.getElementById('searchInput')
+    .value
+    .toLowerCase();
+
+  const selectedCategory =
+    document.getElementById('categoryFilter')
+    .value;
+
+  container.innerHTML = '';
+
+  const filtered = topics.filter(topic => {
+
+    const matchSearch =
+      topic.title.toLowerCase().includes(search)
+      ||
+      topic.description.toLowerCase().includes(search);
+
+    const matchCategory =
+      selectedCategory === 'all'
+      ? true
+      : topic.category === selectedCategory;
+
+    return matchSearch && matchCategory;
+
+  });
+
+  if(filtered.length === 0){
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="desc">
+          Nenhum tópico encontrado.
+        </div>
+      </div>
+    `;
+
+  }
+
+  filtered.forEach(topic => {
+
+    const realIndex = topics.findIndex(t =>
+
+      t.title === topic.title &&
+      t.description === topic.description &&
+      t.category === topic.category
+
+    );
+
+    container.innerHTML += `
+
+      <div class="card">
+
+        <div class="card-top">
+
+          <div class="tag">
+            ${topic.category}
+          </div>
+
+          <div class="icons">
+
+            <button
+              class="icon-btn"
+              onclick="editTopic(${realIndex})"
+            >
+              ✏
+            </button>
+
+            <button
+              class="icon-btn"
+              onclick="deleteTopic(${realIndex})"
+            >
+              🗑
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="title">
+          ${topic.title}
+        </div>
+
+        <div class="desc">
+          ${topic.description}
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+  footer.innerText =
+    `${filtered.length} de ${topics.length} tópicos`;
+
+}
+
+function openModal(){
+
+  if(editingIndex === null){
+
+    document.getElementById('modalTitle')
+    .innerText = 'Adicionar tópico';
+
+    document.getElementById('titleInput')
+    .value = '';
+
+    document.getElementById('descInput')
+    .value = '';
+
+    document.getElementById('categoryInput')
+    .value = biomeList[0];
+
+  }
+
+  document.getElementById('modal')
+  .style.display = 'flex';
+
+}
+
+function closeModal(){
+
+  document.getElementById('modal')
+  .style.display = 'none';
+
+  editingIndex = null;
+
+}
+
+function saveTopic(){
+
+  const title =
+    document.getElementById('titleInput')
+    .value
+    .trim();
+
+  const desc =
+    document.getElementById('descInput')
+    .value
+    .trim();
+
+  const category =
+    document.getElementById('categoryInput')
+    .value;
+
+  if(!title || !desc){
+
+    alert('Preencha todos os campos');
+    return;
+
+  }
+
+  const data = {
+    title,
+    description:desc,
+    category
+  };
+
+  if(editingIndex !== null){
+
+    topics[editingIndex] = data;
+
+  }
+  else{
+
+    topics.push(data);
+
+  }
+
+  saveStorage();
+  renderTopics();
+  closeModal();
+
+}
+
+function editTopic(index){
+
+  const topic = topics[index];
+
+  document.getElementById('modalTitle')
+  .innerText = 'Editar tópico';
+
+  document.getElementById('titleInput')
+  .value = topic.title;
+
+  document.getElementById('descInput')
+  .value = topic.description;
+
+  document.getElementById('categoryInput')
+  .value = topic.category;
+
+  editingIndex = index;
+
+  openModal();
+
+}
+
+function deleteTopic(index){
+
+  const confirmDelete = confirm(
+    `Deseja excluir "${topics[index].title}"?`
+  );
+
+  if(!confirmDelete) return;
+
+  topics.splice(index,1);
+
+  saveStorage();
+  renderTopics();
+
+}
+
+renderTopics();
+
+</script>
+
+</body>
+</html>
